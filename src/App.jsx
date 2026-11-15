@@ -1,19 +1,59 @@
-import { useState } from 'react';
-import { searchMovies } from './service/api';
+import { useState, useEffect, useMemo } from 'react';
+import { searchMovies } from './services/api';
+
+const POPULAR_SEARCH = ['Inception', 'Breaking Bad', 'The Witcher', 'Dune', 'Cyberpunk', 'Sherlock'];
+
 
 export default function App() {
-  const [query, setQuery] = useState('');
+  const [activeTab, setActiveTab] = useState('browse')
+  const [query, setQuery] = useState('Star');
   const [movies, setMovies] = useState([]);
+
+  const [favorites, setFavourites] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ehaku_favourites')
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [loading, setLoading] = useState(false);
   const [selectedMovie, setSelectedMovie] = useState(null);
 
-  const handleSearch = async (e) => {
-    e.preventDefault();
+  const [selectedGenre, setSelectedGenre] = useState('all');
+  const [selectedYear, setSelectedYear] = useState('all');
+  const [sortBy, setSortBy] = useState('default');
+
+  useEffect(() => {
+    localStorage.setItem('ehaku_favourites', JSON.stringify(favorites));
+  }, [favorites]);
+
+  const executeSearch = async (searchTerm) => {
+    if (!searchTerm.trim()) return;
     setLoading(true);
-    const results = await searchMovies(query);
+    setSelectedGenre('all');
+    setSelectedYear('all');
+    setSortBy('default');
+    const results = await searchMovies(searchTerm);
     setMovies(results);
     setLoading(false);
+
   };
+
+  useEffect(() => {
+    executeSearch('Star');
+  }, []);
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    executeSearch(query);
+  };
+
+  const handleTagClick = (tag) => {
+    setQuery(tag);
+    setActiveTab('browse');
+    executeSearch(tag);
+  }
 
   return (
     <div className="flex flex-col min-h-screen text-left w-full">
