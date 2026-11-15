@@ -1,122 +1,106 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import { searchMovies } from './service/api';
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [query, setQuery] = useState('');
+  const [movies, setMovies] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [selectedMovie, setSelectedMovie] = useState(null);
+
+  const handleSearch = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    const results = await searchMovies(query);
+    setMovies(results);
+    setLoading(false);
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <div className="flex flex-col min-h-screen text-left w-full">
+      <header className="flex justify-between items-center px-8 py-4 border-b border-[var(--border)] bg-[var(--bg)] sticky top-0 z-10 shadow-sm">
+        <h1 className="!my-0 text-xl font-bold flex items-center gap-2">
+          <span className="text-[var(--accent)]">Elokuvahaku</span>
+        </h1>
+      </header>
+
+      <main className="flex-1 p-8 max-w-5xl mx-auto w-full">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold mb-2">Etsi elokuvia ja sarjoja</h2>
+            <p className="text-sm opacity-75">Hae elokuvia reaaliaikaisesti</p>
+          </div>
+          <form onSubmit={handleSearch} className="flex gap-3 max-w-xl mx-auto mb-10">
+            <input 
+            type="text" 
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder='Kirjoita sarjan tai elokuvan nimi...'
+            className="flex-1 px-4 py-3 rounded-lg border border-[var(--border)] bg-[var(--code-bg)] text-[var(--text-h)] focus:outline-none focus:border-[var(--accent)]"
+            />
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+            <button
+            type='submit'
+            className='px-6 py-3 rounded-lg font-semibold bg-[var(--accent)] text-white hover:opacity-90 transition cursor-pointer'
+            >
+              hae
+            </button>
+          </form>
+          {loading && <p className='text-center opacity-70'>Haetaan elokuvia...</p>}
+          <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6'>
+            {movies.map((movie) => (
+              <div
+              key={movie.id}
+              onClick={() => setSelectedMovie(movie)}
+              className='rounded-xl border border-[var(--border)] bg-[var(--code-bg)] overflow-hidden shadow-md cursor-pointer hover:border-[var(--accent)] transition flex flex-col text-left'
+              >
+                <img src={movie.image} alt={movie.title} className='w-full h-72 object-cover' />
+                <div className="p-4 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className='font-bold text-lg mb-1 text-[var(--text-h)]'>{movie.title}</h3>
+                    <p className='text-xs opacity-75 mb-2'>Vuosi: {movie.premiered} | {movie.rating}</p>
+                    <div className='flex flex-wrap gap-1 mb-2'>
+                      {movie.genres.map((genre, i) => (
+                        <span key={i} className='text-[10px] px-2 py-0.5 rounded bg-[var(--accent-bg)] text-[var(--text-h)] border border-[var(--accent-border)]'>
+                          {genre}
+                        </span>
+                        ))}
+                    </div>
+                  </div>
+              </div>
+            </div>
+          ))}
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </main>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      {selectedMovie && (
+        <div className='fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50'>
+          <div className='bg-[var(--bg)] border border-[var(--border)] p-6 rounded-2xl max-w-lg w-full relative text-left shadow-2xl'>
+            <button 
+            onClick={() => setSelectedMovie(null)}
+            className='absolute top-4 right-4 text-xl font-bold opacity-70 hover:opacity-100 cursor-pointer'
+            >
+              X
+            </button>
+
+            <h2 className='text-2xl font-bold mb-2 text-[var(--text-h)]'>{selectedMovie.title}'</h2>
+            <p className="text-xs opacity-75 mb-4">Julkaistu: {selectedMovie.premiered} | Arvosana: {selectedMovie.rating}</p>
+            <p className="text-sm leading-relaxed mb-6 opacity-90">{selectedMovie.summary}</p>
+
+            <button
+            onClick={() => setSelectedMovie(null)}
+            className="w-full py-2 rounded-lg bg-[var(--accent)] text-white font-medium cursor-pointer"
+            >
+              Sulje
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
-export default App
+
+
+
+
