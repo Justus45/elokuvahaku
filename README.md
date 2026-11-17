@@ -15,3 +15,5 @@ Sovellus on jäsennelty selkeiksi ja toiminnalliseksi kokonaisuudeksi. Suodatusl
 Tiedonhaku on toteutettu asynkronisella JavaScriptillä (async/await ja fetch api). API on sijoitettu erilliseen api.js tiedostoon, jossa rajapinnasta tuleva data siivotaan esimerkiksi HTML-tageista ennen näyttämistä.
 
 Projektin kehityksessä on käytetty Git-versiohallintaa
+
+<img width="1891" height="902" alt="Näyttökuva 2026-11-17 183533" src="https://github.com/user-attachments/assets/c293e846-2b25-4257-8779-e66a1db30942" />
