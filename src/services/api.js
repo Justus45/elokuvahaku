@@ -14,7 +14,7 @@ export const searchMovies = async (query) => {
         return data.map(item => ({
             id: item.show.id,
             title: item.show.name,
-            summary: item.show.summary || 'Ei saatavilla kuvausta',
+            summary: item.show.summary ? item.show.summary.replace(/<[^>]*>?/gm, '') : 'Ei kuvausta saatavilla.',
             image: item.show.image?.medium || 'https://via.placeholder.com/210x295?text=Ei+kuvaa',
             genres: item.show.genres || [],
             rating: item.show.rating?.average || 'Ei saatavilla arvosanaa',
